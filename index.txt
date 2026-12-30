@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>구구단 놀이터</title>
+<style>
+  :root{
+    --sky:#7ec8e3;
+    --grass:#8bd450;
+    --sun:#ffd23f;
+    --coral:#ff8c69;
+    --grape:#a78bfa;
+    --ink:#2b2b3a;
+    --paper:#fffdf6;
+    --cloud:#f0f7fb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:linear-gradient(160deg,#aee7f5 0%,#d7f2c2 100%);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-user-select:none;user-select:none;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px;min-height:100vh;display:flex;flex-direction:column;}
+
+  /* 상단 바 */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
+  .back{
+    border:none;background:#ffffffcc;color:var(--ink);font-size:20px;font-weight:800;
+    width:46px;height:46px;border-radius:16px;box-shadow:0 3px 0 #c9d6de;cursor:pointer;
+  }
+  .back:active{transform:translateY(2px);box-shadow:0 1px 0 #c9d6de;}
+  .score{
+    display:flex;align-items:center;gap:6px;background:#ffffffdd;padding:8px 16px;border-radius:999px;
+    font-weight:900;font-size:19px;box-shadow:0 3px 0 #c9d6de;
+  }
+  .score .st{font-size:22px;}
+  .title-mini{font-weight:900;font-size:18px;color:#3a4a52;}
+
+  /* 화면 공통 */
+  .screen{flex:1;display:flex;flex-direction:column;animation:pop .35s ease;}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+
+  /* 홈 */
+  .home-title{text-align:center;margin:18px 0 6px;}
+  .home-title .big{font-size:44px;font-weight:900;color:#2b2b3a;letter-spacing:-1px;
+    text-shadow:0 3px 0 #ffffff99;}
+  .home-title .sub{font-size:17px;color:#4a5a62;font-weight:700;margin-top:4px;}
+  .mascot{font-size:64px;text-align:center;margin:6px 0 10px;animation:bob 2.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  .menu-card{
+    border:none;border-radius:26px;padding:22px 20px;margin-bottom:16px;cursor:pointer;
+    text-align:left;width:100%;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);
+    display:flex;align-items:center;gap:16px;transition:transform .08s;
+  }
+  .menu-card:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.12);}
+  .menu-card .ico{font-size:42px;flex-shrink:0;}
+  .menu-card .txt .l1{font-size:24px;font-weight:900;line-height:1.2;}
+  .menu-card .txt .l2{font-size:15px;font-weight:700;opacity:.92;margin-top:3px;}
+  .c1{background:linear-gradient(135deg,#ff9a56,#ff6f91);}
+  .c3{background:linear-gradient(135deg,#9d7bea,#c46bd9);}
+
+  .section-label{font-size:15px;font-weight:800;color:#4a5a62;margin:6px 4px 12px;text-align:center;}
+
+  /* 단 선택 (버튼들) */
+  .dan-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;}
+  .dan-btn{
+    border:none;border-radius:22px;padding:24px 0;font-size:28px;font-weight:900;color:#fff;cursor:pointer;
+    box-shadow:0 5px 0 rgba(0,0,0,.14);
+  }
+  .dan-btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.14);}
+  .d2{background:linear-gradient(135deg,#ff9a56,#ff6f91);}
+  .d3{background:linear-gradient(135deg,#5ec9e0,#5b8def);}
+  .d4{background:linear-gradient(135deg,#8bd450,#5bb318);}
+  .d5{background:linear-gradient(135deg,#9d7bea,#c46bd9);}
+  .d6{background:linear-gradient(135deg,#ffb03a,#ff7a1a);}
+  .d7{background:linear-gradient(135deg,#5ec9e0,#3aa8c4);}
+  .d8{background:linear-gradient(135deg,#ff6f91,#c04ad0);}
+  .d9{background:linear-gradient(135deg,#5bb318,#3a8a10);}
+  .dan-mix{grid-column:1 / -1;background:linear-gradient(90deg,#ff9a56,#c46bd9,#5b8def);font-size:24px;}
+  .dan-mix small{display:block;font-size:14px;font-weight:700;opacity:.9;margin-top:3px;}
+
+  /* 진행바 */
+  .progress{height:14px;background:#ffffff88;border-radius:999px;overflow:hidden;margin-bottom:18px;box-shadow:inset 0 2px 3px rgba(0,0,0,.06);}
+  .progress .fill{height:100%;background:linear-gradient(90deg,var(--grass),var(--sun));border-radius:999px;transition:width .35s;}
+
+  /* 문제 카드 */
+  .quiz-card{
+    background:var(--paper);border-radius:28px;padding:30px 20px;text-align:center;
+    box-shadow:0 8px 0 #cbb98f55, 0 10px 24px rgba(0,0,0,.10);
+    border:3px solid #fff;margin-bottom:6px;
+  }
+  .q-label{font-size:15px;font-weight:800;color:#9a8f6a;margin-bottom:10px;}
+  .eq{font-weight:900;color:#222;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+  .eq .num{font-size:76px;line-height:1;text-shadow:2px 3px 0 #eadfc0;}
+  .eq .op{font-size:56px;color:#ff7a1a;line-height:1;}
+  .eq .qm{font-size:80px;color:#5b8def;line-height:1;text-shadow:2px 3px 0 #d7e2e8;}
+
+  .ask{text-align:center;font-size:19px;font-weight:900;color:#3a4a52;margin:16px 0 14px;}
+
+  /* 보기 버튼 */
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .opt{
+    border:none;border-radius:20px;padding:22px 10px;font-size:34px;font-weight:900;cursor:pointer;
+    background:#fff;color:var(--ink);box-shadow:0 5px 0 #d7e2e8;transition:transform .06s;
+    min-height:78px;
+  }
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 #d7e2e8;}
+  .opt.correct{background:linear-gradient(135deg,#8bd450,#5bb318);color:#fff;box-shadow:0 5px 0 #4a9613;animation:shake-yes .4s;}
+  .opt.wrong{background:linear-gradient(135deg,#ff8080,#e64545);color:#fff;box-shadow:0 5px 0 #b52d2d;animation:shake-no .4s;}
+  .opt.dim{opacity:.45;}
+  @keyframes shake-yes{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}
+  @keyframes shake-no{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  /* 피드백 */
+  .feedback{text-align:center;margin-top:16px;min-height:40px;}
+  .feedback .msg{font-size:24px;font-weight:900;}
+  .feedback .msg.ok{color:#3a9613;}
+  .feedback .msg.no{color:#d63636;}
+  .feedback .answer{font-size:22px;font-weight:900;color:#3a4a52;margin-top:6px;}
+  .next-btn{
+    margin-top:14px;border:none;border-radius:20px;padding:18px;width:100%;font-size:21px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#5ec9e0,#5b8def);box-shadow:0 5px 0 #3a6fc4;cursor:pointer;
+  }
+  .next-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #3a6fc4;}
+
+  /* 결과 화면 */
+  .result{text-align:center;padding-top:20px;}
+  .result .trophy{font-size:90px;animation:bob 1.6s ease-in-out infinite;}
+  .result .big{font-size:34px;font-weight:900;margin:10px 0 4px;}
+  .result .stars-line{font-size:40px;margin:8px 0;}
+  .result .detail{font-size:19px;font-weight:800;color:#4a5a62;margin-bottom:24px;}
+  .result .again{
+    border:none;border-radius:22px;padding:20px;width:100%;font-size:24px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,#8bd450,#5bb318);box-shadow:0 5px 0 #4a9613;cursor:pointer;margin-bottom:12px;
+  }
+  .result .home-b{
+    border:none;border-radius:22px;padding:20px;width:100%;font-size:22px;font-weight:900;color:var(--ink);
+    background:#fff;box-shadow:0 5px 0 #d7e2e8;cursor:pointer;
+  }
+  .result .again:active,.result .home-b:active{transform:translateY(3px);}
+
+  .confetti{position:fixed;top:-20px;font-size:24px;pointer-events:none;z-index:99;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.9}}
+
+  .hidden{display:none !important;}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 상단바 -->
+  <div class="topbar" id="topbar">
+    <button class="back" id="backBtn" onclick="goBack()">←</button>
+    <div class="title-mini" id="titleMini">구구단 놀이터</div>
+    <div class="score" id="scoreBox"><span class="st">⭐</span><span id="scoreNum">0</span></div>
+  </div>
+
+  <!-- 홈 화면 -->
+  <div class="screen" id="homeScreen">
+    <div class="mascot">🦊</div>
+    <div class="home-title">
+      <div class="big">구구단 놀이터</div>
+      <div class="sub">별을 모으며 곱셈을 배워요</div>
+    </div>
+    <div style="height:14px"></div>
+    <button class="menu-card c1" onclick="openDanSelect()">
+      <span class="ico">🔢</span>
+      <span class="txt"><span class="l1">단 골라서 연습</span><span class="l2">2단부터 9단까지 하나씩</span></span>
+    </button>
+    <button class="menu-card c3" onclick="startGame(0)">
+      <span class="ico">🌈</span>
+      <span class="txt"><span class="l1">섞어서 도전!</span><span class="l2">2~9단이 랜덤으로 나와요</span></span>
+    </button>
+  </div>
+
+  <!-- 단 선택 화면 -->
+  <div class="screen hidden" id="danScreen">
+    <div class="section-label">몇 단을 연습할까요?</div>
+    <div class="dan-grid">
+      <button class="dan-btn d2" onclick="startGame(2)">2단</button>
+      <button class="dan-btn d3" onclick="startGame(3)">3단</button>
+      <button class="dan-btn d4" onclick="startGame(4)">4단</button>
+      <button class="dan-btn d5" onclick="startGame(5)">5단</button>
+      <button class="dan-btn d6" onclick="startGame(6)">6단</button>
+      <button class="dan-btn d7" onclick="startGame(7)">7단</button>
+      <button class="dan-btn d8" onclick="startGame(8)">8단</button>
+      <button class="dan-btn d9" onclick="startGame(9)">9단</button>
+      <button class="dan-btn dan-mix" onclick="startGame(0)">🌈 섞어서 도전!<small>2~9단 랜덤</small></button>
+    </div>
+  </div>
+
+  <!-- 게임 화면 -->
+  <div class="screen hidden" id="gameScreen">
+    <div class="progress"><div class="fill" id="progFill" style="width:0%"></div></div>
+    <div class="quiz-card">
+      <div class="q-label" id="qLabel">얼마일까요?</div>
+      <div class="eq" id="eqBox"></div>
+    </div>
+    <div class="ask">✏️ 정답을 골라요</div>
+    <div class="options" id="optionsBox"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="screen hidden" id="resultScreen">
+    <div class="result">
+      <div class="trophy" id="trophy">🏆</div>
+      <div class="big" id="resultTitle">참 잘했어요!</div>
+      <div class="stars-line" id="resultStars">⭐⭐⭐</div>
+      <div class="detail" id="resultDetail">10문제 중 8개 정답!</div>
+      <button class="again" id="againBtn" onclick="replay()">🔁 한 번 더!</button>
+      <button class="home-b" onclick="goHome()">🏠 처음으로</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===== 상태 ===== */
+let stars = 0;
+let history = ["home"];
+let queue = [];
+let idx = 0;
+let dan = 2;            // 0이면 섞어서 도전
+let correctThisRound = 0;
+
+const el = id => document.getElementById(id);
+const shuffle = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const QUESTIONS_PER_ROUND = 10;
+
+/* ===== 화면 전환 ===== */
+function show(screen){
+  ["homeScreen","danScreen","gameScreen","resultScreen"].forEach(s=>el(s).classList.add("hidden"));
+  el(screen).classList.remove("hidden");
+  el(screen).style.animation="none"; void el(screen).offsetWidth; el(screen).style.animation="";
+}
+function updateScore(){ el("scoreNum").textContent = stars; }
+
+function goHome(){ history=["home"]; el("titleMini").textContent="구구단 놀이터"; show("homeScreen"); }
+function openDanSelect(){ history.push("dan"); el("titleMini").textContent="단 고르기"; show("danScreen"); }
+function goBack(){
+  history.pop();
+  const prev = history[history.length-1] || "home";
+  if(prev==="home") goHome();
+  else if(prev==="dan"){ el("titleMini").textContent="단 고르기"; show("danScreen"); }
+  else goHome();
+}
+
+/* ===== 게임 시작 ===== */
+function startGame(d){
+  dan = d;
+  history.push("game");
+  correctThisRound = 0;
+  idx = 0;
+  // 문제 만들기
+  queue = [];
+  for(let i=0;i<QUESTIONS_PER_ROUND;i++){
+    const a = (dan===0) ? rand(2,9) : dan;
+    const b = rand(1,9);
+    queue.push({a,b,ans:a*b});
+  }
+  el("titleMini").textContent = (dan===0) ? "섞어서 도전!" : dan+"단 연습";
+  show("gameScreen");
+  renderQuestion();
+}
+
+/* ===== 보기 만들기 (정답 + 그럴듯한 오답 3개) ===== */
+function makeOptions(a,b,ans){
+  const set = new Set([ans]);
+  const cands = shuffle([ans+a, ans-a, ans+b, ans-b, ans+1, ans-1, ans+2, ans-2, a*(b+1), a*(b-1)]);
+  for(const v of cands){ if(v>0 && !set.has(v)) set.add(v); if(set.size>=4) break; }
+  let extra=3;
+  while(set.size<4){ const v=ans+extra; if(v>0 && !set.has(v)) set.add(v); extra++; }
+  return shuffle([...set]);
+}
+
+/* ===== 문제 렌더 ===== */
+function renderQuestion(){
+  el("feedback").innerHTML="";
+  el("progFill").style.width = (idx/queue.length*100)+"%";
+  const q = queue[idx];
+  el("eqBox").innerHTML =
+    `<span class="num">${q.a}</span><span class="op">×</span><span class="num">${q.b}</span><span class="op">=</span><span class="qm">?</span>`;
+
+  const opts = makeOptions(q.a, q.b, q.ans);
+  const box = el("optionsBox"); box.innerHTML="";
+  opts.forEach(v=>{
+    const btn=document.createElement("button");
+    btn.className="opt"; btn.textContent=v;
+    btn.onclick=()=>pick(btn, v, q);
+    box.appendChild(btn);
+  });
+}
+
+/* ===== 정답 선택 ===== */
+const CHEERS = ["잘했어요! 🎉","최고예요! 🌟","딩동댕! 👍","멋져요! ✨","정답! 😆"];
+function pick(btn, chosen, q){
+  const box = btn.parentElement;
+  [...box.children].forEach(c=>c.onclick=null);
+  const ok = (chosen===q.ans);
+  if(ok){
+    btn.classList.add("correct");
+    stars++; correctThisRound++; updateScore(); beep(true);
+  }else{
+    btn.classList.add("wrong");
+    [...box.children].forEach(c=>{
+      if(Number(c.textContent)===q.ans) c.classList.add("correct");
+      else if(c!==btn) c.classList.add("dim");
+    });
+    beep(false);
+  }
+  showFeedback(ok, q);
+}
+
+function showFeedback(ok, q){
+  const f = el("feedback");
+  const msg = ok
+    ? `<div class="msg ok">${CHEERS[rand(0,CHEERS.length-1)]}</div>`
+    : `<div class="msg no">아쉬워요! 정답을 볼까요?</div>`;
+  const ansLine = `<div class="answer">${q.a} × ${q.b} = ${q.ans}</div>`;
+  const last = idx === queue.length-1;
+  f.innerHTML = msg + ansLine +
+    `<button class="next-btn" onclick="next()">${last?"결과 보기 🏁":"다음 문제 →"}</button>`;
+  if(ok) confetti();
+}
+
+function next(){
+  idx++;
+  if(idx>=queue.length){ showResult(); return; }
+  renderQuestion();
+}
+
+/* ===== 결과 ===== */
+function showResult(){
+  history.push("result");
+  show("resultScreen");
+  const total = queue.length;
+  const got = correctThisRound;
+  const ratio = got/total;
+  const s = ratio>=0.9?3:ratio>=0.6?2:1;
+  el("resultStars").textContent = "⭐".repeat(s) + "☆".repeat(3-s);
+  el("trophy").textContent = ratio>=0.9?"🏆":ratio>=0.6?"🎖️":"💪";
+  el("resultTitle").textContent = ratio>=0.9?"완벽해요!":ratio>=0.6?"참 잘했어요!":"조금 더 해봐요!";
+  el("resultDetail").textContent = `${total}문제 중 ${got}개 정답!`;
+  bigConfetti();
+}
+
+/* 한 번 더: 같은 단(또는 섞어서)으로 다시 */
+function replay(){
+  history.pop();      // result 제거
+  history.pop();      // 직전 game 제거 (startGame이 다시 push)
+  startGame(dan);
+}
+
+/* ===== 효과음 ===== */
+let actx;
+function beep(ok){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    if(ok){
+      o.frequency.setValueAtTime(660,actx.currentTime);
+      o.frequency.setValueAtTime(880,actx.currentTime+.1);
+      o.frequency.setValueAtTime(1046,actx.currentTime+.2);
+    }else{
+      o.frequency.setValueAtTime(300,actx.currentTime);
+      o.frequency.setValueAtTime(200,actx.currentTime+.12);
+    }
+    g.gain.setValueAtTime(.15,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.35);
+    o.start(); o.stop(actx.currentTime+.4);
+  }catch(e){}
+}
+
+/* ===== 색종이 ===== */
+function confetti(){
+  const emo=["🎉","⭐","✨","🌟","💫"];
+  for(let i=0;i<8;i++){
+    const c=document.createElement("div");
+    c.className="confetti"; c.textContent=emo[rand(0,emo.length-1)];
+    c.style.left=Math.random()*100+"vw";
+    c.style.animationDuration=(1+Math.random())+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2200);
+  }
+}
+function bigConfetti(){
+  const emo=["🎉","⭐","✨","🌟","💫","🎊","🥳"];
+  for(let i=0;i<26;i++){
+    const c=document.createElement("div");
+    c.className="confetti"; c.textContent=emo[rand(0,emo.length-1)];
+    c.style.left=Math.random()*100+"vw";
+    c.style.fontSize=(18+Math.random()*18)+"px";
+    c.style.animationDuration=(1.2+Math.random()*1.3)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+}
+
+updateScore();
+</script>
+</body>
+</html>
