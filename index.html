@@ -194,6 +194,46 @@
   .result .again{color:var(--ink);background:var(--butter);box-shadow:0 5px 0 #d3b96f;}
   .result .home-b{background:var(--note);box-shadow:0 5px 0 var(--line);}
 
+  /* 큰 수 곱셈 */
+  .c4{background:var(--sage);} .menu-card.c4 .ico{color:#4f7440;font-size:24px;}
+  .hello{display:flex;align-items:center;gap:16px;margin:0 4px 18px;}
+  .hello-note{width:92px;flex:none;} .hello-note svg{width:100%;display:block;}
+  .bubble{position:relative;background:var(--note);border-radius:20px;padding:14px 18px;font-size:18px;font-weight:900;line-height:1.4;color:var(--ink);box-shadow:0 4px 0 var(--line);}
+  .bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:var(--note);}
+  .way{font-size:20px;font-weight:900;color:var(--ink);margin:0 4px 10px;} .way small{font-size:14px;font-weight:700;color:var(--sub);margin-left:4px;}
+  .tiles{display:grid;gap:12px;margin-bottom:24px;} .t3{grid-template-columns:repeat(3,1fr);} .t2{grid-template-columns:1fr 1fr;}
+  .tile{border:none;border-radius:22px;padding:9px 9px 13px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;box-shadow:0 5px 0 rgba(64,56,51,.13);}
+  .tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(64,56,51,.13);}
+  .tile .pic{display:flex;align-items:center;justify-content:center;height:98px;background:var(--note);border-radius:15px;margin-bottom:10px;}
+  .tile .pic svg{height:86px;max-width:94%;}
+  .tile b{display:block;font-size:20px;font-weight:900;} .tile i{display:block;font-style:normal;font-size:15px;font-weight:700;margin-top:2px;opacity:.8;}
+  .big-mode .quiz-card{padding:18px 14px 14px;}
+  .big-mode .q-label:empty{display:none;}
+  .big-mode .ask{margin:14px 0 10px;}
+  .big-mode .opt{min-height:60px;padding:12px 10px;font-size:29px;}
+  .big-mode .feedback{margin-top:12px;}
+  .fig{width:100%;}
+  .fig-eq{font-size:40px;font-weight:900;line-height:1.15;color:var(--ink);}
+  .fig-eq em{font-style:normal;color:#969491;margin:0 10px;}
+  .fig-sub{font-size:15px;font-weight:700;color:var(--sub);margin:4px 0 10px;}
+  .bx-row{display:flex;gap:6px;align-items:stretch;margin-bottom:6px;}
+  .bx-row .side{width:38px;flex:none;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .bx-row .hd{font-size:21px;font-weight:900;text-align:center;}
+  .cell{height:80px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);font-size:27px;font-weight:900;line-height:1.2;}
+  .cell small{font-size:14px;font-weight:700;color:var(--sub);}
+  .cell.on{box-shadow:inset 0 0 0 4px #3375B8;}
+  .plus{font-size:24px;font-weight:900;color:var(--ink);line-height:1.45;margin-top:8px;}
+  .plus .q{color:var(--rose);} .plus .off{opacity:.35;}
+  .fig svg{width:100%;max-width:340px;display:block;margin:0 auto;}
+  @media (max-height:850px){
+    .big-mode .progress{margin-bottom:10px;}
+    .big-mode .prev-row{height:34px;margin-bottom:12px;} .big-mode .prev-btn{height:34px;font-size:15px;}
+    .big-mode .quiz-card{padding:12px 14px 10px;} .big-mode .ask{margin:10px 0 8px;}
+    .big-mode .opt{min-height:52px;padding:8px;font-size:27px;} .big-mode .options{gap:10px;}
+    .fig-eq{font-size:34px;} .fig-sub{margin:2px 0 6px;} .cell{height:64px;font-size:24px;}
+    .plus{font-size:20px;line-height:1.35;margin-top:4px;} .fig svg{max-width:280px;}
+  }
+
   .hidden{display:none !important;}
   @media (prefers-reduced-motion: reduce){*{animation:none !important;}}
 </style>
@@ -224,6 +264,10 @@
       <span class="ico">?</span>
       <span class="txt"><span class="l1">섞어서 도전!</span><span class="l2">2~9단이 랜덤으로 나와요</span></span>
     </button>
+    <button class="menu-card c4" onclick="openBig()">
+      <span class="ico">23</span>
+      <span class="txt"><span class="l1">큰 수 곱셈</span><span class="l2">상자 친구들 · 선 긋기 마법</span></span>
+    </button>
   </div>
 
   <!-- 단 선택 화면 -->
@@ -239,6 +283,22 @@
       <button class="dan-btn d8" onclick="startGame(8)">8단</button>
       <button class="dan-btn d9" onclick="startGame(9)">9단</button>
       <button class="dan-btn dan-mix" onclick="startGame(0)">섞어서 도전!<small>2~9단 랜덤</small></button>
+    </div>
+  </div>
+
+  <!-- 큰 수 곱셈 고르기 -->
+  <div class="screen hidden" id="bigScreen">
+    <div class="hello"><div class="hello-note" id="helloNote"></div><div class="bubble">큰 수도 문제없어!<br>어떤 놀이로 풀어볼까?</div></div>
+    <div class="way">상자 친구들 <small>나눠서 곱하고 모두 더해요</small></div>
+    <div class="tiles t3">
+      <button class="tile" style="background:var(--pink)" onclick="startBig('b1')"><span class="pic" id="pic_b1"></span><b>둘이서</b><i>23 × 4</i></button>
+      <button class="tile" style="background:var(--apricot)" onclick="startBig('b2')"><span class="pic" id="pic_b2"></span><b>셋이서</b><i>123 × 4</i></button>
+      <button class="tile" style="background:var(--butter)" onclick="startBig('b3')"><span class="pic" id="pic_b3"></span><b>넷이서</b><i>23 × 14</i></button>
+    </div>
+    <div class="way">선 긋기 마법 <small>만나는 점만 세면 답이 나와요</small></div>
+    <div class="tiles t2">
+      <button class="tile" style="background:var(--sky)" onclick="startBig('l1')"><span class="pic" id="pic_l1"></span><b>꼬마 마법</b><i>21 × 3</i></button>
+      <button class="tile" style="background:var(--lilac)" onclick="startBig('l2')"><span class="pic" id="pic_l2"></span><b>대마법</b><i>21 × 13</i></button>
     </div>
   </div>
 
@@ -279,6 +339,7 @@ let dan = 2;            // 0이면 섞어서 도전
 let correctThisRound = 0;
 let view = 0;               // 지금 보고 있는 문제 (idx보다 작으면 지난 문제)
 let autoTimer = null;
+let bigKind = null;         // 큰 수 곱셈 종류 (b1~b3 상자, l1~l2 선 긋기)
 const AUTO_NEXT_MS = 1800;  // 맞힌 뒤 다음 문제로 넘어가기까지
 const stopAuto = () => { clearTimeout(autoTimer); autoTimer = null; };
 
@@ -305,7 +366,7 @@ function noteSvg(mood, mark){
 
 /* ===== 화면 전환 ===== */
 function show(screen){
-  ["homeScreen","danScreen","gameScreen","resultScreen"].forEach(s=>el(s).classList.add("hidden"));
+  ["homeScreen","danScreen","bigScreen","gameScreen","resultScreen"].forEach(s=>el(s).classList.add("hidden"));
   el(screen).classList.remove("hidden");
   el(screen).style.animation="none"; void el(screen).offsetWidth; el(screen).style.animation="";
 }
@@ -313,18 +374,21 @@ function updateScore(){ el("scoreNum").textContent = stars; }
 
 function goHome(){ stopAuto(); history=["home"]; el("titleMini").textContent="구구단 놀이터"; show("homeScreen"); }
 function openDanSelect(){ history.push("dan"); el("titleMini").textContent="단 고르기"; show("danScreen"); }
+function openBig(){ history.push("big"); el("titleMini").textContent="큰 수 곱셈"; show("bigScreen"); }
 function goBack(){
   stopAuto();
   history.pop();
   const prev = history[history.length-1] || "home";
   if(prev==="home") goHome();
   else if(prev==="dan"){ el("titleMini").textContent="단 고르기"; show("danScreen"); }
+  else if(prev==="big"){ el("titleMini").textContent="큰 수 곱셈"; show("bigScreen"); }
   else goHome();
 }
 
 /* ===== 게임 시작 ===== */
 function startGame(d){
   stopAuto();
+  bigKind = null; el("gameScreen").classList.remove("big-mode");
   dan = d;
   history.push("game");
   correctThisRound = 0;
@@ -339,6 +403,128 @@ function startGame(d){
   el("titleMini").textContent = (dan===0) ? "섞어서 도전!" : dan+"단 연습";
   show("gameScreen");
   renderQuestion();
+}
+
+/* ===== 큰 수 곱셈 ===== */
+const BIG = {
+  b1:{title:"상자 친구들", n:5}, b2:{title:"상자 친구들", n:5}, b3:{title:"상자 친구들", n:3},
+  l1:{title:"선 긋기 마법", n:5},     l2:{title:"선 긋기 마법", n:5}
+};
+const COL = ["#a84a58","#3375B8","#4f7440"];                 // 일, 십, 백의 자리
+const CELL = ["#f4dcde","#d5e7f1","#dfead9"];
+const PLACE = ["일","십","백"];
+const digitsOf = n => String(n).split("").map(Number);        // 큰 자리부터
+const partsOf = n => digitsOf(n).map((d,i,a)=>({d, p:a.length-1-i, v:d*10**(a.length-1-i)}));
+const colored = n => partsOf(n).map(x=>`<span style="color:${COL[x.p]}">${x.d}</span>`).join("");
+
+function startBig(kind){
+  stopAuto();
+  bigKind = kind;
+  el("gameScreen").classList.add("big-mode");
+  history.push("game");
+  idx = 0; queue = [];
+  const used = new Set();
+  for(let no=1; no<=BIG[kind].n; no++){
+    let a,b;
+    do{ [a,b] = pickNumbers(kind); }while(used.has(a+"x"+b));
+    used.add(a+"x"+b);
+    const steps = kind[0]==="b" ? boxSteps(a,b) : lineSteps(a,b);
+    steps.forEach((st,i)=>{
+      st.no = no; st.step = i; st.final = i===steps.length-1;
+      st.opts = shuffle([st.ans, ...wrongs(st.ans, st.bad)]);
+      queue.push(st);
+    });
+  }
+  el("titleMini").textContent = BIG[kind].title;
+  show("gameScreen");
+  renderQuestion();
+}
+/* 0이 없는 수만 쓰고, 선 긋기는 받아올림 없이 셀 수 있는 작은 숫자만 */
+function pickNumbers(kind){
+  const d = (lo,hi)=>rand(lo,hi);
+  if(kind==="b1") return [d(1,9)*10+d(1,9), d(2,9)];
+  if(kind==="b2") return [d(1,9)*100+d(1,9)*10+d(1,9), d(2,9)];
+  if(kind==="b3") return [d(1,4)*10+d(1,9), d(1,2)*10+d(1,9)];
+  if(kind==="l1"){ for(;;){ const t=d(1,4),o=d(1,4),b=d(2,4); if(t*b<=9 && o*b<=9) return [t*10+o,b]; } }
+  for(;;){ const t=d(1,3),o=d(1,3),t2=d(1,3),o2=d(1,3); if(t*o2+o*t2<=9) return [t*10+o,t2*10+o2]; }
+}
+function wrongs(ans, bad){
+  const out = [];
+  for(const v of shuffle(bad)) if(v>0 && v!==ans && !out.includes(v)){ out.push(v); if(out.length===3) return out; }
+  for(let k=1; out.length<3; k++) for(const v of [ans+k,ans-k]) if(v>0 && !out.includes(v) && out.length<3) out.push(v);
+  return out;
+}
+
+/* --- 상자 나누기: 상자마다 곱하기 → (두 자리×두 자리는 줄마다 더하기) → 모두 더하기 --- */
+function boxSteps(a,b){
+  const A=partsOf(a), B=partsOf(b), cells=[], steps=[];
+  B.forEach(y=>A.forEach(x=>cells.push({x,y,v:x.v*y.v})));
+  const zeros = c=>c.x.p+c.y.p;
+  cells.forEach((c,i)=>{
+    const z=zeros(c), u=10**z;
+    steps.push({ans:c.v, ask:`${c.x.v} × ${c.y.v} = ?`, line:`${c.x.v} × ${c.y.v} = ${c.v}`,
+      hint: z ? `💡 먼저 ${c.x.d} × ${c.y.d}, 그다음 뒤에 0을 ${z===1?"하나":"두 개"} 붙여요` : "",
+      bad:[c.v+c.x.d*u, c.v-c.x.d*u, c.v+c.y.d*u, c.v-c.y.d*u, z?c.v/10:c.v+1, z?c.v*10:c.v+2],
+      fig:done=>boxFig(a,b,A,B,cells,steps,i,done)});
+  });
+  const addStep=(nums,label)=>{
+    const t=nums.reduce((p,c)=>p+c,0), i=steps.length, e=nums.join(" + ");
+    steps.push({ans:t, sum:e, ask:label, line:`${e} = ${t}`, hint:"", bad:[t+10,t-10,t+100,t-100,t+1,t-1,t+20].filter(v=>v>Math.max(...nums)),
+      fig:done=>boxFig(a,b,A,B,cells,steps,i,done)});
+    return t;
+  };
+  if(B.length===2){
+    const w=A.length, rows=B.map((_,j)=>addStep(cells.slice(j*w,j*w+w).map(c=>c.v), j===0?"윗줄을 더하면?":"아랫줄을 더하면?"));
+    addStep(rows,"두 줄을 모두 더하면?");
+  }else addStep(cells.map(c=>c.v),"모두 더하면 얼마일까요?");
+  steps[steps.length-1].line = `${a} × ${b} = ${a*b}`;
+  return steps;
+}
+function boxFig(a,b,A,B,cells,steps,cur,done){
+  const flex=x=>[1,1.5,1.9][x.p], known=i=>i<cur||(i===cur&&done);
+  let h=`<div class="fig"><div class="fig-eq">${colored(a)}<em>×</em>${colored(b)}</div>
+    <div class="fig-sub">${A.length===3?"백, 십, 일의 자리로 나눠요":"십의 자리와 일의 자리로 나눠요"}</div>
+    <div class="bx-row" style="margin-bottom:2px"><div class="side"></div>${A.map(x=>`<div class="hd" style="flex:${flex(x)} 1 0;color:${COL[x.p]}">${x.v}</div>`).join("")}</div>`;
+  B.forEach((y,j)=>{
+    h+=`<div class="bx-row"><div class="side" style="color:${B.length===2?COL[y.p]:"#403833"}">${y.v}</div>`+A.map((x,k)=>{
+      const i=j*A.length+k, c=cells[i];
+      return `<div class="cell ${i===cur?"on":""}" style="flex:${flex(x)} 1 0;background:${CELL[x.p]}"><small>${x.v} × ${y.v}</small>${known(i)?c.v:i===cur?"?":"&nbsp;"}</div>`;
+    }).join("")+`</div>`;
+  });
+  if(cur>=cells.length) for(let i=cells.length;i<=cur;i++)
+    h+=`<div class="plus">${steps[i].sum} = ${known(i)?steps[i].ans:'<span class="q">?</span>'}</div>`;
+  return h+`</div>`;
+}
+
+/* --- 선 긋기: 자리마다 만나는 점 세기 → 답 읽기 --- */
+function lineSteps(a,b){
+  const A=partsOf(a), B=partsOf(b), top=A.length+B.length-2, count=[], steps=[];
+  for(let p=top;p>=0;p--){ let n=0; A.forEach(x=>B.forEach(y=>{ if(x.p+y.p===p) n+=x.d*y.d; })); count.push({p,n}); }
+  count.forEach((c,i)=>steps.push({ans:c.n, ask:`${PLACE[c.p]}의 자리 점은 몇 개일까요?`, line:`${PLACE[c.p]}의 자리 점은 ${c.n}개`,
+    hint:"💡 분홍색으로 커진 점만 세어요", bad:[c.n+1,c.n-1,c.n+2,c.n-2], fig:done=>lineFig(a,b,A,B,count,i,done)}));
+  const t=a*b, swap=Number(String(t).split("").reverse().join(""));
+  steps.push({ans:t, ask:"그래서 답은 얼마일까요?", line:`${a} × ${b} = ${t}`, hint:"💡 센 숫자를 왼쪽부터 차례로 읽어요",
+    bad:[swap,t+10,t-10,t+1,t-1], fig:done=>lineFig(a,b,A,B,count,count.length,done)});
+  return steps;
+}
+const LCOL=[["#C25E6C","#3375B8"],["#E08A4F","#6E9A5B"]];     // [첫 수 일·십], [둘째 수 일·십]
+function lineFig(a,b,A,B,count,cur,done){
+  const q=Math.SQRT1_2, G=16, two=B.length===2, D=two?60:76, H=two?252:206, cy=two?124:102;
+  const lay=(P,side)=>P.flatMap(x=>Array.from({length:x.d},(_,i)=>({p:x.p,c:LCOL[side][x.p],
+    at:(P.length===1?0:x.p===1?-D:D)+(i-(x.d-1)/2)*G})));
+  const U=lay(A,0), V=lay(B,1), XY=(u,v)=>[170+(u+v)*q, cy+(u-v)*q];
+  const ends=L=>[Math.min(...L.map(l=>l.at))-26, Math.max(...L.map(l=>l.at))+26], [u0,u1]=ends(U), [v0,v1]=ends(V);
+  const ln=(m,n,c)=>`<line x1="${m[0].toFixed(1)}" y1="${m[1].toFixed(1)}" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`;
+  let g=U.map(l=>ln(XY(l.at,v0),XY(l.at,v1),l.c)).join("")+V.map(l=>ln(XY(u0,l.at),XY(u1,l.at),l.c)).join("");
+  const now = cur<count.length ? count[cur].p : -1;
+  U.forEach(l=>V.forEach(m=>{ const [x,y]=XY(l.at,m.at), on=l.p+m.p===now;
+    g+=`<circle class="${on?"dot-on":"dot"}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?7:5}" fill="${on?"#e0405e":"#403833"}" stroke="#fffdf8" stroke-width="1.5"/>`; }));
+  const xs = two ? [60,170,280] : [100,240];
+  count.forEach((c,i)=>{ const known=i<cur||(i===cur&&done), t=known?c.n:i===cur?"?":"·";
+    g+=`<text x="${xs[i]}" y="${H+26}" text-anchor="middle" font-size="30" font-weight="900" fill="${i===cur?"#C25E6C":"#403833"}">${t}</text><text x="${xs[i]}" y="${H+47}" text-anchor="middle" font-size="15" font-weight="700" fill="#635C59">${PLACE[c.p]}의 자리</text>`; });
+  const num=(P,s)=>P.map(x=>`<span style="color:${LCOL[s][x.p]}">${x.d}</span>`).join("");
+  return `<div class="fig"><div class="fig-eq">${num(A,0)}<em>×</em>${num(B,1)}</div><div class="fig-sub">숫자와 같은 색 선을 숫자만큼 그었어요</div>
+    <svg viewBox="0 0 340 ${H+54}" role="img" aria-label="${a} 곱하기 ${b} 선 그림">${g}</svg></div>`;
 }
 
 /* ===== 보기 만들기 (정답 + 그럴듯한 오답 3개) ===== */
@@ -361,9 +547,11 @@ function draw(){
   el("feedback").innerHTML="";
   el("progFill").style.width = (idx/queue.length*100)+"%";
   el("prevBtn").style.visibility = view>0 ? "visible" : "hidden";
-  el("qLabel").textContent = past ? `${view+1}번 문제 다시 보기` : "얼마일까요?";
+  el("qLabel").textContent = past ? `${q.no||view+1}번 문제 다시 보기` : (q.fig ? "" : "얼마일까요?");
+  el("askLine").textContent = "✏️ " + (q.ask || "정답을 골라요");
+  el("prevBtn").textContent = q.fig ? "← 이전" : "← 이전 문제";
   el("askLine").style.visibility = past ? "hidden" : "visible";
-  el("eqBox").innerHTML =
+  el("eqBox").innerHTML = q.fig ? q.fig(q.chosen!==undefined) :
     `<span class="num">${q.a}</span><span class="op">×</span><span class="num">${q.b}</span><span class="op">=</span><span class="qm">?</span>`;
 
   const box = el("optionsBox"); box.innerHTML="";
@@ -373,6 +561,7 @@ function draw(){
     if(q.chosen===undefined) btn.onclick=()=>pick(v, q);
     box.appendChild(btn);
   });
+  if(q.hint && q.chosen===undefined) el("feedback").innerHTML = `<div style="font-size:16px;font-weight:700;color:var(--sub)">${q.hint}</div>`;
   if(q.chosen!==undefined){ paint(q); showFeedback(q, past); }
 }
 
@@ -384,7 +573,8 @@ const CHEERS = ["잘했어요! 🎉","최고예요! 🌟","딩동댕! 👍","멋
 function pick(chosen, q){
   q.chosen = chosen;
   const ok = chosen===q.ans;
-  if(ok){ stars++; correctThisRound++; updateScore(); q.cheer = CHEERS[rand(0,CHEERS.length-1)]; confetti(); }
+  if(ok){ stars++; correctThisRound++; updateScore(); q.cheer = CHEERS[rand(0,CHEERS.length-1)]; if(!q.fig || q.final) confetti(); }
+  if(q.fig) el("eqBox").innerHTML = q.fig(true);
   beep(ok);
   paint(q);
   showFeedback(q, false);
@@ -404,12 +594,13 @@ function showFeedback(q, past){
   const last = idx === queue.length-1;
   let html = ok ? `<div class="msg ok">${q.cheer}</div>`
                 : `<div class="msg no">${past?"이 문제는 아쉬웠어요":"아쉬워요! 정답을 볼까요?"}</div>`;
-  html += `<div class="answer">${q.a} × ${q.b} = ${q.ans}</div>`;
+  html += `<div class="answer">${q.line || `${q.a} × ${q.b} = ${q.ans}`}</div>`;
   if(past) html += `<button class="next-btn" onclick="renderQuestion()">풀던 문제로 →</button>`;
-  else if(!ok) html += `<button class="next-btn" onclick="next()">${last?"결과 보기 🏁":"다음 문제 →"}</button>`;
+  else if(!ok) html += `<button class="next-btn" onclick="next()">${last?"결과 보기 🏁":(q.fig&&!q.final)?"다음 →":"다음 문제 →"}</button>`;
   el("feedback").innerHTML = html;
+  if(!ok || past) el("feedback").scrollIntoView({block:"nearest"});
   // 맞히면 잠시 뒤 저절로 다음 문제로
-  if(ok && !past) autoTimer = setTimeout(next, AUTO_NEXT_MS);
+  if(ok && !past) autoTimer = setTimeout(next, q.fig && !q.final ? 1300 : AUTO_NEXT_MS);
 }
 
 function next(){
@@ -423,8 +614,12 @@ function next(){
 function showResult(){
   history.push("result");
   show("resultScreen");
-  const total = queue.length;
-  const got = correctThisRound;
+  let total = queue.length, got = correctThisRound;
+  if(bigKind){   // 큰 수 곱셈은 한 문제의 모든 단계를 맞히면 정답
+    total = BIG[bigKind].n;
+    const miss = new Set(queue.filter(q=>q.chosen!==q.ans).map(q=>q.no));
+    got = total - miss.size;
+  }
   const ratio = got/total;
   const s = ratio>=0.9?3:ratio>=0.6?2:1;
   el("resultStars").textContent = "⭐".repeat(s) + "☆".repeat(3-s);
@@ -438,7 +633,7 @@ function showResult(){
 function replay(){
   history.pop();      // result 제거
   history.pop();      // 직전 game 제거 (startGame이 다시 push)
-  startGame(dan);
+  bigKind ? startBig(bigKind) : startGame(dan);
 }
 
 /* ===== 효과음 ===== */
@@ -489,6 +684,25 @@ function bigConfetti(){
 
 updateScore();
 el("mascot").innerHTML = noteSvg("smile","x");
+
+/* 큰 수 곱셈 고르기 그림 */
+function boxPals(cells,w,h){   // [x,y,너비,높이,색,표정]
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">`+cells.map(([x,y,cw,ch,c,m])=>
+    `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="11" fill="${c}"/><g transform="translate(${x+cw/2} ${y+ch/2-1}) scale(${Math.min(cw*.86/198,.25).toFixed(3)})">${face(m)}</g>`).join("")+`</svg>`;
+}
+function linePic(A,B,w,h){
+  const q=Math.SQRT1_2, P=(u,v)=>[w/2+(u+v)*q, h/2+(u-v)*q], u0=Math.min(...A.map(a=>a[0]))-15,u1=Math.max(...A.map(a=>a[0]))+15,v0=Math.min(...B.map(a=>a[0]))-15,v1=Math.max(...B.map(a=>a[0]))+15;
+  const L=(m,n,c)=>`<line x1="${m[0]}" y1="${m[1]}" x2="${n[0]}" y2="${n[1]}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">`+A.map(a=>L(P(a[0],v0),P(a[0],v1),a[1])).join("")+B.map(b=>L(P(u0,b[0]),P(u1,b[0]),b[1])).join("")+
+    A.map(a=>B.map(b=>{const [x,y]=P(a[0],b[0]);return `<circle cx="${x}" cy="${y}" r="5" fill="#e0405e" stroke="#fffdf8" stroke-width="1.5"/>`}).join("")).join("")+`</svg>`;
+}
+const [cR,cB,cG,cY]=["#efc3c8","#b9d6e6","#c5d8bd","#f0dca6"];
+el("helloNote").innerHTML = noteSvg("happy","x");
+el("pic_b1").innerHTML = boxPals([[2,14,54,58,cB,"smile"],[61,14,37,58,cR,"happy"]],100,86);
+el("pic_b2").innerHTML = boxPals([[14,1,72,40,cG,"happy"],[2,46,54,39,cB,"smile"],[61,46,37,39,cR,"happy"]],100,86);
+el("pic_b3").innerHTML = boxPals([[2,1,54,40,cB,"smile"],[61,1,37,40,cR,"happy"],[2,46,54,39,cY,"happy"],[61,46,37,39,cG,"smile"]],100,86);
+el("pic_l1").innerHTML = linePic([[-24,"#3375B8"],[-11,"#3375B8"],[24,"#C25E6C"]],[[-13,"#E08A4F"],[0,"#E08A4F"],[13,"#E08A4F"]],130,86);
+el("pic_l2").innerHTML = linePic([[-22,"#3375B8"],[-10,"#3375B8"],[22,"#C25E6C"]],[[-24,"#6E9A5B"],[6,"#E08A4F"],[17,"#E08A4F"],[28,"#E08A4F"]],130,100);
 
 // 인터넷이 없어도 열리도록 저장
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
