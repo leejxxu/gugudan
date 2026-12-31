@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>구구단 놀이터</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#aee7f5">
+<meta name="apple-mobile-web-app-title" content="구구단">
 <style>
   :root{
     --sky:#7ec8e3;
@@ -407,6 +411,9 @@ function bigConfetti(){
 }
 
 updateScore();
+
+// 인터넷이 없어도 열리도록 저장
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 </body>
 </html>
