@@ -6,7 +6,7 @@
 <title>구구단 놀이터</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#aee7f5">
+<meta name="theme-color" content="#faf5ec">
 <meta name="apple-mobile-web-app-title" content="구구단">
 <style>
   :root{
@@ -152,6 +152,48 @@
   .confetti{position:fixed;top:-20px;font-size:24px;pointer-events:none;z-index:99;animation:fall linear forwards;}
   @keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.9}}
 
+  /* ===== 이지노트 테마 ===== */
+  :root{--ink:#403833;--sub:#635C59;--bg:#faf5ec;--note:#fffdf8;--rose:#C25E6C;--line:#e6dccd;
+    --butter:#ecd391;--pink:#e3b3b7;--sky:#aed0e2;--sage:#b5caac;--lilac:#c9bfde;--apricot:#ecbd97;}
+  body{background:var(--bg);}
+  .back,.score{background:var(--note);box-shadow:0 3px 0 var(--line);}
+  .back:active{box-shadow:0 1px 0 var(--line);}
+  .title-mini{color:var(--ink);}
+  .home-title .big{color:var(--ink);text-shadow:none;font-size:40px;}
+  .home-title .sub,.section-label,.result .detail{color:var(--sub);}
+  .mascot svg{width:158px;display:block;margin:0 auto;}
+  .menu-card{color:var(--ink);box-shadow:0 5px 0 rgba(64,56,51,.13);}
+  .menu-card .ico{width:58px;height:58px;font-size:30px;font-weight:900;background:var(--note);border-radius:15px;display:flex;align-items:center;justify-content:center;}
+  .menu-card .txt .l1,.menu-card .txt .l2{display:block;}
+  .menu-card .txt .l2{opacity:.8;}
+  .c1{background:var(--pink);} .c1 .ico{color:#C25E6C;}
+  .c3{background:var(--sky);} .c3 .ico{color:#3375B8;}
+  .dan-btn{color:var(--ink);box-shadow:0 5px 0 rgba(64,56,51,.13);}
+  .d2{background:var(--pink);} .d3{background:var(--sky);} .d4{background:var(--sage);} .d5{background:var(--lilac);}
+  .d6{background:var(--apricot);} .d7{background:var(--sky);} .d8{background:var(--pink);} .d9{background:var(--sage);}
+  .dan-mix{background:var(--butter);}
+  .progress{background:#ede4d5;box-shadow:none;}
+  .progress .fill{background:var(--sage);}
+  .quiz-card{position:relative;background:var(--note);border:none;box-shadow:0 5px 0 var(--line);padding:30px 20px;}
+  .quiz-card::before{content:"";position:absolute;right:26px;top:-9px;width:28px;height:52px;background:var(--rose);border-radius:3px 3px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);}
+  .q-label{color:var(--sub);}
+  .eq .num,.eq .qm{text-shadow:none;} .eq .num{color:var(--ink);}
+  .eq .op{color:#E08A4F;} .eq .qm{color:var(--rose);}
+  .prev-row{height:40px;margin-bottom:14px;}
+  .prev-btn{border:none;background:var(--note);color:var(--ink);font-family:inherit;font-size:16px;font-weight:800;height:40px;padding:0 16px;border-radius:14px;box-shadow:0 3px 0 var(--line);cursor:pointer;}
+  .prev-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line);}
+  .ask{color:var(--ink);}
+  .opt{background:var(--note);box-shadow:0 5px 0 var(--line);}
+  .opt:active{box-shadow:0 2px 0 var(--line);}
+  .opt.correct{background:#648f52;box-shadow:0 5px 0 #4f7440;}
+  .opt.wrong{background:var(--rose);box-shadow:0 5px 0 #9c4855;}
+  .feedback .msg.ok{color:#4f7440;} .feedback .msg.no{color:#a84a58;} .feedback .answer{color:var(--ink);}
+  .next-btn{color:var(--ink);background:var(--butter);box-shadow:0 5px 0 #d3b96f;}
+  .next-btn:active{box-shadow:0 2px 0 #d3b96f;}
+  .result .trophy svg{width:176px;display:block;margin:0 auto;}
+  .result .again{color:var(--ink);background:var(--butter);box-shadow:0 5px 0 #d3b96f;}
+  .result .home-b{background:var(--note);box-shadow:0 5px 0 var(--line);}
+
   .hidden{display:none !important;}
   @media (prefers-reduced-motion: reduce){*{animation:none !important;}}
 </style>
@@ -168,18 +210,18 @@
 
   <!-- 홈 화면 -->
   <div class="screen" id="homeScreen">
-    <div class="mascot">🦊</div>
+    <div class="mascot" id="mascot"></div>
     <div class="home-title">
       <div class="big">구구단 놀이터</div>
       <div class="sub">별을 모으며 곱셈을 배워요</div>
     </div>
     <div style="height:14px"></div>
     <button class="menu-card c1" onclick="openDanSelect()">
-      <span class="ico">🔢</span>
+      <span class="ico">2×</span>
       <span class="txt"><span class="l1">단 골라서 연습</span><span class="l2">2단부터 9단까지 하나씩</span></span>
     </button>
     <button class="menu-card c3" onclick="startGame(0)">
-      <span class="ico">🌈</span>
+      <span class="ico">?</span>
       <span class="txt"><span class="l1">섞어서 도전!</span><span class="l2">2~9단이 랜덤으로 나와요</span></span>
     </button>
   </div>
@@ -196,18 +238,19 @@
       <button class="dan-btn d7" onclick="startGame(7)">7단</button>
       <button class="dan-btn d8" onclick="startGame(8)">8단</button>
       <button class="dan-btn d9" onclick="startGame(9)">9단</button>
-      <button class="dan-btn dan-mix" onclick="startGame(0)">🌈 섞어서 도전!<small>2~9단 랜덤</small></button>
+      <button class="dan-btn dan-mix" onclick="startGame(0)">섞어서 도전!<small>2~9단 랜덤</small></button>
     </div>
   </div>
 
   <!-- 게임 화면 -->
   <div class="screen hidden" id="gameScreen">
     <div class="progress"><div class="fill" id="progFill" style="width:0%"></div></div>
+    <div class="prev-row"><button class="prev-btn" id="prevBtn" onclick="goPrev()">← 이전 문제</button></div>
     <div class="quiz-card">
       <div class="q-label" id="qLabel">얼마일까요?</div>
       <div class="eq" id="eqBox"></div>
     </div>
-    <div class="ask">✏️ 정답을 골라요</div>
+    <div class="ask" id="askLine">✏️ 정답을 골라요</div>
     <div class="options" id="optionsBox"></div>
     <div class="feedback" id="feedback"></div>
   </div>
@@ -215,7 +258,7 @@
   <!-- 결과 화면 -->
   <div class="screen hidden" id="resultScreen">
     <div class="result">
-      <div class="trophy" id="trophy">🏆</div>
+      <div class="trophy" id="trophy"></div>
       <div class="big" id="resultTitle">참 잘했어요!</div>
       <div class="stars-line" id="resultStars">⭐⭐⭐</div>
       <div class="detail" id="resultDetail">10문제 중 8개 정답!</div>
@@ -234,11 +277,31 @@ let queue = [];
 let idx = 0;
 let dan = 2;            // 0이면 섞어서 도전
 let correctThisRound = 0;
+let view = 0;               // 지금 보고 있는 문제 (idx보다 작으면 지난 문제)
+let autoTimer = null;
+const AUTO_NEXT_MS = 1800;  // 맞힌 뒤 다음 문제로 넘어가기까지
+const stopAuto = () => { clearTimeout(autoTimer); autoTimer = null; };
 
 const el = id => document.getElementById(id);
 const shuffle = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
 const QUESTIONS_PER_ROUND = 10;
+
+/* ===== 노트 친구 (표정: smile 기본, happy 활짝) ===== */
+function face(mood){
+  const line=(d,w)=>`<path d="${d}" fill="none" stroke="#403833" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const eyes = mood==="happy" ? line("M-64 2 Q-50 -16 -36 2",9)+line("M36 2 Q50 -16 64 2",9)
+    : `<circle cx="-50" cy="-4" r="13" fill="#403833"/><circle cx="50" cy="-4" r="13" fill="#403833"/>`;
+  const mouth = mood==="happy" ? `<path d="M-22 10 H22 Q18 38 0 38 Q-18 38 -22 10Z" fill="#C25E6C" stroke="#403833" stroke-width="7" stroke-linejoin="round"/>`
+    : line("M-20 12 Q0 34 20 12",9);
+  return eyes+mouth+`<ellipse cx="-82" cy="20" rx="17" ry="10" fill="#f3b3b3"/><ellipse cx="82" cy="20" rx="17" ry="10" fill="#f3b3b3"/>`;
+}
+function noteSvg(mood, mark){
+  const x = mark==="star"
+    ? `<path d="M0 -122 L17 -87 L55 -82 L27 -55 L34 -17 L0 -35 L-34 -17 L-27 -55 L-55 -82 L-17 -87Z" fill="#ecc35c" stroke="#ecc35c" stroke-width="12" stroke-linejoin="round"/>`
+    : `<path d="M-34 -100 L34 -32 M34 -100 L-34 -32" stroke="#E08A4F" stroke-width="32" stroke-linecap="round"/>`;
+  return `<svg viewBox="-160 -190 320 330" aria-hidden="true"><rect x="-140" y="-158" width="280" height="290" rx="44" fill="#e6dccd"/><rect x="-140" y="-168" width="280" height="290" rx="44" fill="#fffdf8"/><path d="M62 -184 h44 v74 l-22 -17 l-22 17z" fill="#C25E6C" stroke="#C25E6C" stroke-width="6" stroke-linejoin="round"/>${x}<g transform="translate(0 42)">${face(mood)}</g></svg>`;
+}
 
 /* ===== 화면 전환 ===== */
 function show(screen){
@@ -248,9 +311,10 @@ function show(screen){
 }
 function updateScore(){ el("scoreNum").textContent = stars; }
 
-function goHome(){ history=["home"]; el("titleMini").textContent="구구단 놀이터"; show("homeScreen"); }
+function goHome(){ stopAuto(); history=["home"]; el("titleMini").textContent="구구단 놀이터"; show("homeScreen"); }
 function openDanSelect(){ history.push("dan"); el("titleMini").textContent="단 고르기"; show("danScreen"); }
 function goBack(){
+  stopAuto();
   history.pop();
   const prev = history[history.length-1] || "home";
   if(prev==="home") goHome();
@@ -260,6 +324,7 @@ function goBack(){
 
 /* ===== 게임 시작 ===== */
 function startGame(d){
+  stopAuto();
   dan = d;
   history.push("game");
   correctThisRound = 0;
@@ -287,56 +352,68 @@ function makeOptions(a,b,ans){
 }
 
 /* ===== 문제 렌더 ===== */
-function renderQuestion(){
+function renderQuestion(){ view = idx; draw(); }
+
+function draw(){
+  stopAuto();
+  const q = queue[view], past = view < idx;
+  if(!q.opts) q.opts = makeOptions(q.a, q.b, q.ans);
   el("feedback").innerHTML="";
   el("progFill").style.width = (idx/queue.length*100)+"%";
-  const q = queue[idx];
+  el("prevBtn").style.visibility = view>0 ? "visible" : "hidden";
+  el("qLabel").textContent = past ? `${view+1}번 문제 다시 보기` : "얼마일까요?";
+  el("askLine").style.visibility = past ? "hidden" : "visible";
   el("eqBox").innerHTML =
     `<span class="num">${q.a}</span><span class="op">×</span><span class="num">${q.b}</span><span class="op">=</span><span class="qm">?</span>`;
 
-  const opts = makeOptions(q.a, q.b, q.ans);
   const box = el("optionsBox"); box.innerHTML="";
-  opts.forEach(v=>{
+  q.opts.forEach(v=>{
     const btn=document.createElement("button");
     btn.className="opt"; btn.textContent=v;
-    btn.onclick=()=>pick(btn, v, q);
+    if(q.chosen===undefined) btn.onclick=()=>pick(v, q);
     box.appendChild(btn);
   });
+  if(q.chosen!==undefined){ paint(q); showFeedback(q, past); }
 }
+
+/* 이전 문제 보기 / 풀던 문제로 돌아오기 */
+function goPrev(){ if(view>0){ view--; draw(); } }
 
 /* ===== 정답 선택 ===== */
 const CHEERS = ["잘했어요! 🎉","최고예요! 🌟","딩동댕! 👍","멋져요! ✨","정답! 😆"];
-function pick(btn, chosen, q){
-  const box = btn.parentElement;
-  [...box.children].forEach(c=>c.onclick=null);
-  const ok = (chosen===q.ans);
-  if(ok){
-    btn.classList.add("correct");
-    stars++; correctThisRound++; updateScore(); beep(true);
-  }else{
-    btn.classList.add("wrong");
-    [...box.children].forEach(c=>{
-      if(Number(c.textContent)===q.ans) c.classList.add("correct");
-      else if(c!==btn) c.classList.add("dim");
-    });
-    beep(false);
-  }
-  showFeedback(ok, q);
+function pick(chosen, q){
+  q.chosen = chosen;
+  const ok = chosen===q.ans;
+  if(ok){ stars++; correctThisRound++; updateScore(); q.cheer = CHEERS[rand(0,CHEERS.length-1)]; confetti(); }
+  beep(ok);
+  paint(q);
+  showFeedback(q, false);
+}
+function paint(q){
+  [...el("optionsBox").children].forEach(c=>{
+    c.onclick=null;
+    const v = Number(c.textContent);
+    if(v===q.ans) c.classList.add("correct");
+    else if(v===q.chosen) c.classList.add("wrong");
+    else c.classList.add("dim");
+  });
 }
 
-function showFeedback(ok, q){
-  const f = el("feedback");
-  const msg = ok
-    ? `<div class="msg ok">${CHEERS[rand(0,CHEERS.length-1)]}</div>`
-    : `<div class="msg no">아쉬워요! 정답을 볼까요?</div>`;
-  const ansLine = `<div class="answer">${q.a} × ${q.b} = ${q.ans}</div>`;
+function showFeedback(q, past){
+  const ok = q.chosen===q.ans;
   const last = idx === queue.length-1;
-  f.innerHTML = msg + ansLine +
-    `<button class="next-btn" onclick="next()">${last?"결과 보기 🏁":"다음 문제 →"}</button>`;
-  if(ok) confetti();
+  let html = ok ? `<div class="msg ok">${q.cheer}</div>`
+                : `<div class="msg no">${past?"이 문제는 아쉬웠어요":"아쉬워요! 정답을 볼까요?"}</div>`;
+  html += `<div class="answer">${q.a} × ${q.b} = ${q.ans}</div>`;
+  if(past) html += `<button class="next-btn" onclick="renderQuestion()">풀던 문제로 →</button>`;
+  else if(!ok) html += `<button class="next-btn" onclick="next()">${last?"결과 보기 🏁":"다음 문제 →"}</button>`;
+  el("feedback").innerHTML = html;
+  // 맞히면 잠시 뒤 저절로 다음 문제로
+  if(ok && !past) autoTimer = setTimeout(next, AUTO_NEXT_MS);
 }
 
 function next(){
+  stopAuto();
   idx++;
   if(idx>=queue.length){ showResult(); return; }
   renderQuestion();
@@ -351,7 +428,7 @@ function showResult(){
   const ratio = got/total;
   const s = ratio>=0.9?3:ratio>=0.6?2:1;
   el("resultStars").textContent = "⭐".repeat(s) + "☆".repeat(3-s);
-  el("trophy").textContent = ratio>=0.9?"🏆":ratio>=0.6?"🎖️":"💪";
+  el("trophy").innerHTML = noteSvg(ratio>=0.6?"happy":"smile","star");
   el("resultTitle").textContent = ratio>=0.9?"완벽해요!":ratio>=0.6?"참 잘했어요!":"조금 더 해봐요!";
   el("resultDetail").textContent = `${total}문제 중 ${got}개 정답!`;
   bigConfetti();
@@ -411,6 +488,7 @@ function bigConfetti(){
 }
 
 updateScore();
+el("mascot").innerHTML = noteSvg("smile","x");
 
 // 인터넷이 없어도 열리도록 저장
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
