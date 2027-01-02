@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dash Board</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#faf5ec">
+<meta name="apple-mobile-web-app-title" content="Dash Board">
+<style>
+  :root{color-scheme:light;--ink:#403833;--sub:#635C59;--bg:#faf5ec;--note:#fffdf8;--line:#e6dccd;--blue:#3375B8}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .wrap{max-width:920px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px 32px}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  h1{font-size:20px;font-weight:700;margin:0}
+  button{font:inherit;font-size:14px;color:var(--sub);background:var(--note);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+  button:disabled{opacity:.5}
+  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+  .app{display:block;background:var(--note);border:1px solid var(--line);border-radius:20px;padding:18px 10px 16px;text-align:center;text-decoration:none;color:inherit;font-size:16px;font-weight:700;line-height:1.35;word-break:keep-all}
+  .app:active{background:#f3ebdd}
+  .app img{display:block;width:96px;height:96px;margin:0 auto 12px;border-radius:22px;background:#ecd391}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  #msg{min-height:20px;margin:18px 2px 0;font-size:14px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Dash Board</h1><button id="re">새로고침</button></div>
+  <div class="apps" id="apps"></div>
+  <p id="msg" aria-live="polite"></p>
+</div>
+<script>
+/* 깃허브에 올라온 앱을 스스로 찾아 보여주는 화면.
+   규칙: 공개 저장소에서 Pages가 켜져 있고, 폴더에 manifest.json이 있으면 앱으로 본다.
+   이름과 아이콘도 그 manifest.json에서 가져오므로 이 파일은 고칠 필요가 없다. */
+const USER='leejxxu', SELF=new URL('./',location.href).pathname, KEY='home-apps-v1', WAIT=5*60*1000;
+/* 인터넷이 없거나 깃허브가 답하지 않을 때 쓰는 첫 목록 */
+const FIRST={gugudan:{apps:[{dir:'/gugudan/',name:'구구단 놀이터'},{dir:'/gugudan/puzzle/',name:'퍼즐 놀이터'}]},
+  hanja:{apps:[{dir:'/hanja/',name:'한자급수 게임'}]},math:{apps:[{dir:'/math/',name:'움직이는 수학책'}]}};
+let repos=FIRST,last=0,busy=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.repos){repos=s.repos;last=s.last||0}}catch(x){}
+const el=id=>document.getElementById(id);
+
+function draw(){
+  const box=el('apps');box.textContent='';
+  for(const r of Object.values(repos))for(const a of r.apps){
+    const t=document.createElement('a'),i=document.createElement('img'),n=document.createElement('span');
+    t.className='app';t.href=a.dir;i.src=a.icon||a.dir+'icon-192.png';i.alt='';n.textContent=a.name;t.append(i,n);box.append(t);
+  }
+}
+async function json(u,o){const r=await fetch(u,o);if(!r.ok)throw Object.assign(new Error(u),{status:r.status});return r.json()}
+async function readApp(dir){
+  const u=new URL(dir+'manifest.json',location.origin),m=await json(u,{cache:'no-cache'});
+  const ic=(m.icons||[]).find(x=>/192/.test(x.sizes))||(m.icons||[])[0];
+  const icon=ic&&new URL(ic.src,u);
+  return{dir,name:String(m.name||m.short_name||dir),icon:icon&&icon.origin===location.origin?icon.pathname:''};
+}
+async function readRepo(r){
+  const old=repos[r.name];
+  if(old&&old.at===r.pushed_at)return old;
+  const tree=await json(`https://api.github.com/repos/${USER}/${r.name}/git/trees/${encodeURIComponent(r.default_branch)}?recursive=1`);
+  const dirs=tree.tree.filter(f=>/(^|\/)manifest\.json$/.test(f.path)).map(f=>`/${r.name}/`+f.path.slice(0,-13)).filter(d=>d!==SELF).sort();
+  let wait=false;
+  const apps=(await Promise.all(dirs.map(d=>readApp(d).catch(()=>{wait=true;return old&&old.apps.find(a=>a.dir===d)})))).filter(Boolean);
+  /* 방금 올려서 아직 안 열리는 앱이 있으면 다음에 다시 확인한다 */
+  return{at:wait?'':r.pushed_at,apps};
+}
+async function update(byHand){
+  if(busy||(!byHand&&Date.now()-last<WAIT))return;
+  busy=true;el('re').disabled=true;if(byHand)el('msg').textContent='새 앱을 찾고 있어요';
+  try{
+    const list=(await json(`https://api.github.com/users/${USER}/repos?per_page=100&sort=created&direction=asc`)).filter(r=>r.has_pages);
+    const got=await Promise.all(list.map(r=>readRepo(r).catch(()=>repos[r.name]||{apps:[]})));
+    const next={};
+    list.forEach((r,i)=>{next[r.name]=got[i]});
+    repos=next;last=Date.now();draw();
+    try{localStorage.setItem(KEY,JSON.stringify({repos,last}))}catch(x){}
+    el('msg').textContent=byHand?'최신 목록이에요':'';
+  }catch(x){if(byHand)el('msg').textContent=x.status===403||x.status===429?'조금 뒤에 다시 눌러 주세요':'인터넷 연결을 확인해 주세요. 지금 있는 앱은 그대로 열 수 있어요'}
+  busy=false;el('re').disabled=false;
+}
+draw();update();
+el('re').onclick=()=>update(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

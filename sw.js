@@ -1,6 +1,6 @@
 // 구구단 놀이터: 인터넷이 없어도 열리게 해 주는 파일
 // 인터넷이 되면 새 버전을 받고, 안 되거나 3초 넘게 느리면 저장해 둔 것을 보여준다.
-const CACHE = "gugudan-v2";
+const CACHE = "gugudan-v3";
 const FILES = ["./", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -23,7 +23,8 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
-  if (req.url.startsWith(self.registration.scope + "puzzle/")) return; // 퍼즐 놀이터는 따로 저장한다
+  // 안쪽 폴더(puzzle, home 등)는 다른 앱이라 건드리지 않는다
+  if (new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length).includes("/")) return;
   const key = req.mode === "navigate" ? self.registration.scope : req.url;
   const saved = () => caches.open(CACHE).then(c => c.match(key, { ignoreSearch: true }));
   const fresh = fetch(req.url, { cache: "no-cache" }).then(async res => {
